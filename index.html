@@ -369,8 +369,9 @@
   canvas.fx { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 7; pointer-events: none; }
 
   /* ---------- live loop (v13) ---------- */
-  .slide.pre, .slide.live { display: none; }
-  .stage.mode-pre .slide.pre, .stage.mode-live .slide.live { display: block; }
+  .slide.pre, .slide.live, .slide.done { display: none; }
+  .stage.mode-pre .slide.pre, .stage.mode-live .slide.live, .stage.mode-done .slide.done { display: block; }
+  .stage.mode-done .slide.wrap2 { display: flex; }
   .stage.mode-live .mclock { display: none; }
 
   /* L1 · week hook */
@@ -476,6 +477,37 @@
   .lj .bg img { left: 0; top: -60px; width: 1920px; height: 1279px; transform-origin: 50% 40%; }
   .lj .bg::after { background: rgba(18,18,18,.9); }
 
+  /* v29 · after the challenge: winners podium + wrap */
+  .win .eyebrow { position: absolute; left: 0; right: 0; top: 168px; text-align: center; }
+  .win .big { position: absolute; left: 0; right: 0; top: 212px; text-align: center; font-size: 150px; line-height: .95; }
+  .win .pgap { top: 390px; }
+  .win .pcol .who b { font-size: 58px; }
+  .win .pdm { gap: 24px; } .win .pcol { width: 370px; }  /* clear of the bottom-left clock */
+  /* v30 · more celebration: spotlights, crown, sheen */
+  .beam { position: absolute; top: -200px; width: 520px; height: 1500px; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+          background: linear-gradient(180deg, rgba(255,192,143,.30), rgba(255,105,7,.10) 55%, rgba(255,105,7,0)); filter: blur(18px);
+          clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
+  .beam.bl { left: 90px; transform-origin: 50% 0; } .beam.br { right: 90px; transform-origin: 50% 0; }
+  .slide.on .beam.bl { animation: beamL 6s ease-in-out .3s infinite alternate, beamIn 1s ease-out .3s forwards; }
+  .slide.on .beam.br { animation: beamR 6s ease-in-out .3s infinite alternate, beamIn 1s ease-out .3s forwards; }
+  @keyframes beamL { from { transform: rotate(-38deg); } to { transform: rotate(-8deg); } }
+  @keyframes beamR { from { transform: rotate(38deg); } to { transform: rotate(8deg); } }
+  @keyframes beamIn { to { opacity: 1; } }
+  .crown { display: block; width: 110px; height: 80px; margin: 0 auto 6px; opacity: 0; transform: translateY(-160px) rotate(-14deg); filter: drop-shadow(0 0 22px rgba(255,105,7,.7)); }
+  .slide.on .crown { animation: crownIn .7s cubic-bezier(.3,1.6,.5,1) 3.1s forwards, crownBob 2.4s ease-in-out 4s infinite; }
+  @keyframes crownIn { to { opacity: 1; transform: none; } }
+  @keyframes crownBob { 0%,100% { transform: none; } 50% { transform: translateY(-8px) rotate(3deg); } }
+  .win .pcol.p1 .blk { position: relative; box-shadow: 0 0 60px rgba(255,105,7,.55); }
+  .win .pcol.p1 .blk::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.45), rgba(255,255,255,0)); transform: skewX(-18deg); }
+  .slide.on.win .pcol.p1 .blk::after { animation: sheen 3.2s ease-in-out 3.4s infinite; }
+  @keyframes sheen { 0% { left: -60%; } 45%,100% { left: 130%; } }
+  .slide.on.win .pcol.p1 .who b { animation: champ 1.8s ease-in-out 4s infinite; }
+  @keyframes champ { 0%,100% { text-shadow: 0 0 0 rgba(255,105,7,0); } 50% { text-shadow: 0 0 34px rgba(255,105,7,.9); } }
+  .wrap2 { flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .wrap2 .wm { font-size: 170px; display: flex; align-items: flex-end; } .wrap2 .wm .lock { width: 104px; height: 156px; }
+  .wrap2 .when { margin-top: 40px; font-size: 90px; }
+  .wrap2 p { margin-top: 20px; font-size: 40px; font-weight: 700; }
+  .wrap2 .weeks i { background: linear-gradient(90deg, #FFC08F, #FF6907); box-shadow: 0 0 18px rgba(255,105,7,.45); }
   /* after the challenge */
   .after { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .after .wm { font-size: 170px; } .after .wm .lock { width: 104px; height: 156px; }
@@ -880,6 +912,23 @@
   <canvas class="snow" id="snow" width="1920" height="1080"></canvas>
   <canvas class="fx" id="fx" width="1920" height="1080"></canvas>
 
+  <!-- v29 · after Dec 20: 1 winners podium -->
+  <section class="slide done pod win" data-hide="bar" data-fx="winners" data-secs="16" style="background: radial-gradient(1200px 700px at 50% 100%, rgba(255,105,7,.22), rgba(18,18,18,0) 70%), var(--ink)">
+    <div class="beam bl"></div><div class="beam br"></div>
+    <div class="eyebrow r" id="winEye">Locked In · Final results</div>
+    <div class="big anton glow slam" style="animation-delay:.2s">Congrats, top 3.</div>
+    <div class="pgap r" style="animation-delay:3.2s">Thank you to everyone who locked in for six weeks.</div>
+    <div class="pdm" id="winPodium"></div>
+  </section>
+  <!-- v29 · after Dec 20: 2 that's a wrap -->
+  <section class="slide done wrap2" data-hide="bar,lock" data-fx="wrapfx" data-secs="9">
+    <div class="beam bl"></div><div class="beam br"></div>
+    <div class="wm anton"><span class="glow">L</span><span class="lock"><svg viewBox="0 0 56 84"><use href="#lock"/></svg></span><span class="glow">CKED IN</span></div>
+    <div class="when anton glow r" style="animation-delay:.5s">That's a wrap</div>
+    <p class="r" style="animation-delay:.9s">Six weeks, locked in. Thank you.</p>
+    <div class="weeks r" style="animation-delay:1.2s"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+
   <!-- shown once sign-up has closed -->
   <div class="after">
     <div class="wm anton"><span class="glow">L</span><span class="lock"><svg viewBox="0 0 56 84"><use href="#lock"/></svg></span><span class="glow">CKED IN</span></div>
@@ -896,6 +945,7 @@
   var START = Date.UTC(2026, 10, 9, 5, 0, 0);    // Mon Nov 9 2026, 12:00 a.m. Toronto (EST)
   var CLOSE = START + 864e5;                      // (v12 and earlier: sign-up closed end of Nov 9; v13 keeps sign-up open)
   var BOARD = null;                          // fallback standings baked in at build time, or null
+  var WINNERS = null;                      // v29: confirmed top 3 baked in at build [{name, points}], or null = final live board
   var LIVE_URL = "https://hiuhhdgecehygzaxwfxx.supabase.co/functions/v1/locked-in-board";                  // Supabase edge function (live top 10), empty = off
   var REVEAL = START;                             // v14: rankings are live from day 1
   var LIVE = null;                                // latest live data
@@ -924,11 +974,28 @@
     }
     if (!running) { running = true; requestAnimationFrame(step); }
   }
+  function rain(n) {  // v30: slow falling confetti from the top
+    for (var i = 0; i < n; i++) parts.push({ x: Math.random() * 1920, y: -20 - Math.random() * 60, vx: (Math.random() - .5) * 1.2, vy: 1.5 + Math.random() * 2,
+      w: 9 + Math.random() * 9, h: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .2, c: COLS[i % COLS.length], life: 0, max: 900, f: Math.random() * 6 });
+    if (!running) { running = true; requestAnimationFrame(step); }
+  }
+  function cannon(x, y, dir, n) {  // v30: angled full-strength burst (dir in radians)
+    for (var i = 0; i < n; i++) {
+      var a = dir + (Math.random() - .5) * .55, v = 20 + Math.random() * 16;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 9 + Math.random() * 10, h: 5 + Math.random() * 7,
+        r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: COLS[i % COLS.length], life: 0, max: 200 + Math.random() * 80 });
+    }
+    if (!running) { running = true; requestAnimationFrame(step); }
+  }
+  function party(ms) {  // cannons from both bottom corners, then a steady confetti rain for the rest of the slide
+    cannon(40, 1080, -1.05, 70); cannon(1880, 1080, -2.09, 70);
+    for (var t = 300; t < ms; t += 350) later(t, function () { rain(3); });
+  }
   function step() {
     cx.clearRect(0, 0, 1920, 1080);
     parts = parts.filter(function (p) { return p.life < p.max && p.y < 1120; });
     parts.forEach(function (p) {
-      p.life++; p.vy += .38; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      p.life++; if (p.f !== undefined) { p.f += .03; p.vy = Math.min(p.vy + .02, 3.2); p.x += Math.sin(p.f) * .9; } else { p.vy += .38; p.vx *= .985; p.vy *= .985; } p.x += p.vx; p.y += p.vy; p.r += p.vr;
       cx.save(); cx.globalAlpha = Math.min(1, (p.max - p.life) / 40); cx.translate(p.x, p.y); cx.rotate(p.r);
       cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.life / 6))); cx.restore();
     });
@@ -1105,6 +1172,24 @@
     document.getElementById("podEye").textContent = stretchLabel(dayIdx()) + " · live";
     later(2600, function () { burst(960, 560, 110, 2.6); });
   }
+  function winners(slide) {
+    var src = WINNERS && WINNERS.length ? { top10: WINNERS } : (LIVE && LIVE.top10 && LIVE.top10.length ? LIVE : BOARD);
+    var d = src && src.top10 ? src.top10.filter(function (r) { return r.points > 0; }).slice(0, 3) : [];
+    if (!d.length && LIVE_URL && !slide._retried) { slide._retried = 1; later(1500, function () { winners(slide); }); return; }
+    var box = document.getElementById("winPodium"); box.innerHTML = "";
+    var order = [1, 0, 2], hts = [220, 290, 160];
+    order.forEach(function (i, k) {
+      var r = d[i]; if (!r) return;
+      var c = document.createElement("div"); c.className = "pcol p" + (i + 1);
+      c.innerHTML = '<div class="who" style="animation-delay:' + (1.6 + (2 - i) * .45) + 's"><b></b><span>' + r.points + '<small>PTS</small></span></div><div class="blk">' + (i + 1) + '</div>';
+      c.querySelector("b").textContent = r.name; box.appendChild(c);
+      if (i === 0) c.querySelector(".who").insertAdjacentHTML("afterbegin", '<svg class="crown" viewBox="0 0 110 80"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC08F"/><stop offset="1" stop-color="#FF6907"/></linearGradient></defs><path d="M8 70 L4 18 L32 40 L55 6 L78 40 L106 18 L102 70 Z" fill="url(#cg)"/><rect x="8" y="66" width="94" height="10" rx="3" fill="#FF6907"/><circle cx="4" cy="18" r="6" fill="#FFC08F"/><circle cx="55" cy="6" r="6" fill="#FFC08F"/><circle cx="106" cy="18" r="6" fill="#FFC08F"/></svg>');
+      later(500 + (2 - i) * 400, function () { c.querySelector(".blk").style.height = hts[k] + "px"; });
+    });
+    document.getElementById("winEye").textContent = "Locked In · " + (WINNERS && WINNERS.length ? "Final results" : "Final standings");
+    later(2700, function () { party(13000); });
+    later(3300, function () { cannon(960, 1080, -Math.PI / 2, 60); });
+  }
   function cal26() {
     var di = dayIdx(), g = document.getElementById("calg"); g.innerHTML = "";
     ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(function (h) { var e = document.createElement("div"); e.className = "dh"; e.textContent = h; g.appendChild(e); });
@@ -1180,7 +1265,7 @@
   }
   function setMode(m) {
     if (mode === m) return; mode = m;
-    stage.classList.toggle("mode-pre", m === "pre"); stage.classList.toggle("mode-live", m === "live");
+    stage.classList.toggle("mode-pre", m === "pre"); stage.classList.toggle("mode-live", m === "live"); stage.classList.toggle("mode-done", m === "done");
     all.forEach(function (s) { s.classList.remove("on"); });
     slides = all.filter(function (s) { return s.classList.contains(m) && !s.classList.contains("rot"); });
     ROT = m === "live" ? rotList() : [];
@@ -1191,7 +1276,7 @@
     dots.innerHTML = "";
     slides.forEach(function () { var i = document.createElement("i"); i.appendChild(document.createElement("u")); dots.appendChild(i); });
     clearTimeout(timer); clearLater();
-    if (m !== "done") go(pin >= 0 ? Math.min(pin, slides.length - 1) : 0);
+    go(pin >= 0 ? Math.min(pin, slides.length - 1) : 0);
   }
   function go(n) {
     if (mode === "live" && n > 0 && n % slides.length === 0 && bfOn !== (now() < BFEND)) { mode = null; setMode("live"); return; }  // Dec 1: swap back to habit slides
@@ -1220,6 +1305,8 @@
     else if (s.dataset.fx === "board") boardFx();
     else if (s.dataset.fx === "grabs") grabsFx();
     else if (s.dataset.fx === "podium26") podium26(s);
+    else if (s.dataset.fx === "winners") winners(s);
+    else if (s.dataset.fx === "wrapfx") { later(1250, function () { party(7500); }); }
     else if (s.dataset.fx === "cal26") cal26();
     else if (s.dataset.fx === "f26") later(1700, function () { burst(960, 420, 140, 3); });
     else if (s.dataset.fx === "finish") finishFx();
@@ -1268,7 +1355,7 @@
       text("#lbl .eyebrow", "Locked In · Week " + wk + " of 6");
       text("[data-deadline]", "");
     } else {
-      if (mode !== "done") { setMode("done"); stage.classList.add("closed"); }
+      if (mode !== "done") { setMode("done"); stage.classList.remove("closed"); }
       document.getElementById("afterLine").textContent = "Six weeks, locked in. Thank you.";
       document.getElementById("aftpts").style.display = "none";
       document.getElementById("aftlb").style.display = "none";
